@@ -33,5 +33,30 @@ install:
 	$(info ******************** installing CLI command ********************)
 	go install ./cmd/cli
 
+compile:
+	$(info ******************** compiling CLI command ********************)
+	# Build for Linux (amd64 & arm64), macOS (arm64 & amd64), and Windows (amd64)
+	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o dist/mycli-linux-amd64 .
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o dist/mycli-linux-arm64 .
+	GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o dist/mycli-darwin-arm64 .
+	GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -o dist/mycli-darwin-amd64 .
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/mycli-windows-amd64.exe .
+
+release:
+	@if [ -z "$(TAG)" ]; then \
+		echo "Error: TAG is required. Usage: make release TAG=v0.1.0"; \
+		exit 1; \
+	fi
+	@case "$(TAG)" in \
+		v*) ;; \
+		*) echo "Error: TAG must start with 'v' (e.g. v0.1.0)"; exit 1 ;; \
+	esac
+	@if [ -n "$$(git status --porcelain)" ]; then \
+		echo "Error: working tree has uncommitted changes"; \
+		exit 1; \
+	fi
+	git tag -a "$(TAG)" -m "Release $(TAG)"
+	git push origin "$(TAG)"
+	
 clean:
 	rm -rf $(BIN)

@@ -19,6 +19,7 @@ type StringArg struct {
 	Env         string
 	Options     []string
 	OptionsCmd  []string
+	OptionsFunc func() []string
 	Validator   ArgValidator[string]
 }
 
@@ -31,6 +32,7 @@ type ArrayArg struct {
 	Env         string
 	Options     []string
 	OptionsCmd  []string
+	OptionsFunc func() []string
 	Validator   ArgValidator[[]string]
 }
 
@@ -60,7 +62,7 @@ func (a *StringArg) HasValue() bool {
 }
 
 func (a *StringArg) Opts() []string {
-	return GetOpts(a.Options, a.OptionsCmd)
+	return GetOpts(a.Options, a.OptionsCmd, a.OptionsFunc)
 }
 
 func (a *ArrayArg) GetName() string {
@@ -80,7 +82,7 @@ func (a *ArrayArg) HasValue() bool {
 }
 
 func (a *ArrayArg) Opts() []string {
-	return GetOpts(a.Options, a.OptionsCmd)
+	return GetOpts(a.Options, a.OptionsCmd, a.OptionsFunc)
 }
 
 func GetArgStringValue(arg Arg) string {

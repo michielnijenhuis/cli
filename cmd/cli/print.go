@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/michielnijenhuis/cli"
+	"github.com/michielnijenhuis/cli/internal/helper/maps"
 )
 
 var PrintCmd = &cli.Command{
@@ -65,6 +66,9 @@ var PrintCmd = &cli.Command{
 		&cli.StringFlag{
 			Name:        "symbol",
 			Description: "The symbol to print with",
+			OptionsFunc: func() []string {
+				return maps.Keys(cli.Symbols)
+			},
 		},
 		&cli.StringFlag{
 			Name:        "color",
@@ -144,6 +148,10 @@ var PrintCmd = &cli.Command{
 			}
 
 			symbol := ctx.IO.String("symbol")
+			if s, ok := cli.Symbols[symbol]; ok {
+				symbol = s
+			}
+
 			color := ctx.IO.String("color")
 
 			if symbol != "" {

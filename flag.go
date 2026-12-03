@@ -32,6 +32,7 @@ type StringFlag struct {
 	Env         string
 	Options     []string
 	OptionsCmd  []string
+	OptionsFunc func() []string
 	given       bool
 }
 
@@ -43,7 +44,6 @@ type BoolFlag struct {
 	Negatable   bool
 	Env         string
 	Validator   func(bool) error
-	OptionsCmd  []string
 	given       bool
 }
 
@@ -56,6 +56,7 @@ type ArrayFlag struct {
 	Validator   func([]string) error
 	Options     []string
 	OptionsCmd  []string
+	OptionsFunc func() []string
 	given       bool
 }
 
@@ -69,6 +70,7 @@ type OptionalStringFlag struct {
 	Validator   func(bool, string) error
 	Options     []string
 	OptionsCmd  []string
+	OptionsFunc func() []string
 	given       bool
 }
 
@@ -82,6 +84,7 @@ type OptionalArrayFlag struct {
 	Validator   func(bool, []string) error
 	Options     []string
 	OptionsCmd  []string
+	OptionsFunc func() []string
 	given       bool
 }
 
@@ -166,7 +169,11 @@ func (f *StringFlag) GetShortcuts() []string {
 	return f.Shortcuts
 }
 
-func GetOpts(opts []string, optsCmd []string) []string {
+func GetOpts(opts []string, optsCmd []string, optsFunc func() []string) []string {
+	if optsFunc != nil {
+		return optsFunc()
+	}
+
 	if len(optsCmd) > 0 {
 		var cmd *exec.Cmd
 		if len(optsCmd) == 1 {
@@ -189,7 +196,7 @@ func GetOpts(opts []string, optsCmd []string) []string {
 }
 
 func (f *StringFlag) Opts() []string {
-	return GetOpts(f.Options, f.OptionsCmd)
+	return GetOpts(f.Options, f.OptionsCmd, f.OptionsFunc)
 }
 
 func joinShortcuts(shortcuts []string) string {
@@ -261,7 +268,7 @@ func (f *ArrayFlag) HasValue() bool {
 }
 
 func (f *ArrayFlag) Opts() []string {
-	return GetOpts(f.Options, f.OptionsCmd)
+	return GetOpts(f.Options, f.OptionsCmd, f.OptionsFunc)
 }
 
 func (f *OptionalStringFlag) GetName() string {
@@ -289,7 +296,7 @@ func (f *OptionalStringFlag) WasGiven() bool {
 }
 
 func (f *OptionalStringFlag) Opts() []string {
-	return GetOpts(f.Options, f.OptionsCmd)
+	return GetOpts(f.Options, f.OptionsCmd, f.OptionsFunc)
 }
 
 func (f *OptionalArrayFlag) GetName() string {
@@ -317,7 +324,7 @@ func (f *OptionalArrayFlag) HasValue() bool {
 }
 
 func (f *OptionalArrayFlag) Opts() []string {
-	return GetOpts(f.Options, f.OptionsCmd)
+	return GetOpts(f.Options, f.OptionsCmd, f.OptionsFunc)
 }
 
 const (
