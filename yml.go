@@ -88,7 +88,6 @@ func ParseApp(config string) (*yamlApplication, error) {
 
 	var yamlApp yamlApplication
 	decoder := yaml.NewDecoder(file)
-	decoder.SetStrict(true)
 	err = decoder.Decode(&yamlApp)
 	if err != nil {
 		return nil, err
