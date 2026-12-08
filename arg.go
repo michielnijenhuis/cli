@@ -180,6 +180,19 @@ func IsFile(s string) error {
 	return nil
 }
 
+func IsDir(s string) error {
+	info, err := os.Stat(s)
+	if err != nil {
+		return fmt.Errorf("value [%s] is not a valid path:\n\t- %w", s, err)
+	}
+
+	if !info.IsDir() {
+		return fmt.Errorf("path [%s] is not a directory", s)
+	}
+
+	return nil
+}
+
 func IsInt(s string) error {
 	_, err := strconv.Atoi(s)
 	if err != nil {

@@ -3,7 +3,8 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
+	"os/exec"
+	"strings"
 
 	"github.com/michielnijenhuis/cli"
 )
@@ -21,12 +22,14 @@ var UninstallCmd = &cli.Command{
 	RunE: func(args []string, ctx *cli.CommandCtx) error {
 		name := ctx.IO.String("name")
 
-		homeDir, err := os.UserHomeDir()
+		whichOutput, err := exec.Command("which", name).CombinedOutput()
 		if err != nil {
-			return fmt.Errorf("failed to determine home directory: %w", err)
+			return fmt.Errorf("failed to locate command %s: %s", name, string(whichOutput))
 		}
 
-		commandPath := filepath.Join(homeDir, ".local", "bin", name)
+		commandPath := string(whichOutput)
+		commandPath = strings.TrimSpace(commandPath)
+
 		err = cli.IsFile(commandPath)
 		if err != nil {
 			return fmt.Errorf("command %s was not found at %s", name, commandPath)

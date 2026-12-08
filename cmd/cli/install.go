@@ -12,7 +12,6 @@ import (
 var helpText = `In a directory with your .y(a)ml and .sh files, e.g. ./command.yml and ./command.sh:
   <fg=gray>$ cli install</>
   Now usable in the terminal as '<fg=gray>$</> <fg=bright-white>command</>'.
-  Make sure '<accent>$HOME/.local/bin</accent>' is added to your '<accent>$PATH</accent>'.
   
 With a provided config file:
   <fg=gray>$ cli install ./foo.yml</>
@@ -38,6 +37,11 @@ var InstallCmd = &cli.Command{
 			Name:        "check",
 			Shortcuts:   []string{"c"},
 			Description: "Only check if the command has been installed already.",
+		},
+		&cli.StringFlag{
+			Name:        "path",
+			Shortcuts:   []string{"p"},
+			Description: "The path to install the executable in. Defaults to $HOME/.local/bin",
 		},
 	},
 	Arguments: []cli.Arg{
@@ -101,7 +105,18 @@ var InstallCmd = &cli.Command{
 			return fmt.Errorf("failed to determine home directory: %w", err)
 		}
 
-		binDir := filepath.Join(homeDir, ".local", "bin")
+		binDir := ""
+		userBinDir := ctx.IO.String("path")
+		if userBinDir != "" {
+			if err := cli.IsDir(userBinDir); err != nil {
+				return err
+			}
+
+			binDir = userBinDir
+		} else {
+			binDir = filepath.Join(homeDir, ".local", "bin")
+		}
+
 		if err := os.MkdirAll(binDir, 0o755); err != nil {
 			return fmt.Errorf("failed to create %q: %w", binDir, err)
 		}
@@ -174,6 +189,8 @@ cli run %s %s "$@"
 		ctx.IO.Writelnf("<fg=gray>  * Command path: %s</>", commandPath)
 		ctx.IO.NewLine(1)
 		ctx.IO.Writelnf("<fg=cyan>Run <fg=bright-white>$ %s</> in your terminal to try it out!", app.Name)
+		ctx.IO.NewLine(1)
+		ctx.IO.Writelnf("<fg=yellow>NOTE:</> Make sure '<accent>%s</accent>' is added to your '<accent>$PATH</accent>'.", binDir)
 
 		return nil
 	},
