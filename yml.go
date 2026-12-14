@@ -60,6 +60,7 @@ type yamlApplication struct {
 	Version     string    `yaml:"version"`
 	LongVersion string    `yaml:"longVersion"`
 	Intro       string    `yaml:"intro"`
+	Shell       string    `yaml:"shell"`
 	Theme       yamlTheme `yaml:"theme"`
 	yamlCommand `yaml:",inline"`
 }
@@ -102,7 +103,7 @@ func Parse(fileName string) (*Command, error) {
 		return nil, err
 	}
 
-	root, err := toCommand(yamlApp.Name, yamlApp.yamlCommand, nil)
+	root, err := toCommand(yamlApp.Name, yamlApp.yamlCommand, nil, yamlApp)
 	if err != nil {
 		return nil, err
 	}
@@ -141,7 +142,7 @@ func Parse(fileName string) (*Command, error) {
 	return root, err
 }
 
-func toCommand(name string, c yamlCommand, parent *Command) (*Command, error) {
+func toCommand(name string, c yamlCommand, parent *Command, app *yamlApplication) (*Command, error) {
 	cmd := &Command{
 		Name:            name,
 		Aliases:         c.Aliases,
@@ -214,7 +215,7 @@ func toCommand(name string, c yamlCommand, parent *Command) (*Command, error) {
 
 	if len(c.Commands) > 0 {
 		for name, yamlCmd := range c.Commands {
-			subCmd, err := toCommand(name, yamlCmd, cmd)
+			subCmd, err := toCommand(name, yamlCmd, cmd, app)
 			if err != nil {
 				return nil, err
 			}
@@ -351,11 +352,16 @@ func toCommand(name string, c yamlCommand, parent *Command) (*Command, error) {
 		if fnName != "" {
 			os.Setenv("CLI_PAYLOAD", payloadString)
 
-			err = ctx.IO.Exec(
-				"zsh",
-				"-c",
-				fmt.Sprintf("sh %s %s", script, fnName),
-			)
+			shell := "sh"
+			if app.Shell != "" {
+				shell = app.Shell
+			}
+
+			args := make([]string, 0, 2+len(forwardedArgs))
+			args = append(args, script, fnName)
+			args = append(args, forwardedArgs...)
+
+			err = ctx.IO.Exec(shell, args...)
 
 			if err != nil {
 				isExitError := strings.Contains(err.Error(), "exit status")

@@ -182,6 +182,10 @@
             "type": "string",
             "description": "The intro text of the command"
         },
+        "shell": {
+            "type": "string",
+            "description": "The shell to use for executing commands, e.g., sh, bash, zsh. Default is sh"
+        },
         "theme": {
             "type": "object",
             "description": "The theme of the command",
