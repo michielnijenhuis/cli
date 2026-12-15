@@ -24,6 +24,7 @@ type Input struct {
 	givenArguments  []string
 	Args            []string
 	tokens          []string
+	pipedToken      string
 	parsed          []string
 	initialSttyMode string
 	Strict          bool
@@ -53,15 +54,12 @@ func NewInput(args ...string) *Input {
 	}
 
 	tokens := make([]string, len(args))
+	pipedToken := ""
 
 	info, err := os.Stdin.Stat()
 	if err == nil && info.Mode()&os.ModeCharDevice == 0 {
 		input, _ := io.ReadAll(os.Stdin)
-		inputStr := strings.TrimSpace(string(input))
-
-		if inputStr != "" {
-			tokens = append(tokens, inputStr)
-		}
+		pipedToken = strings.TrimSpace(string(input))
 	}
 
 	copy(tokens, args)
@@ -69,6 +67,7 @@ func NewInput(args ...string) *Input {
 	i := &Input{
 		Args:           args,
 		tokens:         tokens,
+		pipedToken:     pipedToken,
 		parsed:         make([]string, 0),
 		definition:     &InputDefinition{},
 		Stream:         os.Stdin,
@@ -105,7 +104,12 @@ func (i *Input) Bind(definition *InputDefinition) error {
 	i.givenArguments = make([]string, 0)
 	i.flags = make(map[string]Flag)
 	i.definition = definition
+
 	i.setEnvValues()
+
+	if i.pipedToken != "" {
+		i.parseArgument(nil, i.pipedToken)
+	}
 
 	return i.parse(i.tokens, nil)
 }
