@@ -287,13 +287,13 @@ func formatFlagValue(flag Flag) string {
 	switch f := flag.(type) {
 	case *StringFlag:
 		if f.Value == " " {
-			return "<space>"
+			return "{space}"
 		}
 		if f.Value == "\n" {
-			return "<newline>"
+			return "{newline}"
 		}
 		if f.Value == "\t" {
-			return "<tab>"
+			return "{tab}"
 		}
 		return formatDefaultValue(f.Value)
 	case *ArrayFlag:
@@ -302,13 +302,13 @@ func formatFlagValue(flag Flag) string {
 		return formatDefaultValue(f.Value)
 	case *OptionalStringFlag:
 		if f.Value == " " {
-			return "<space>"
+			return "{space}"
 		}
 		if f.Value == "\n" {
-			return "<newline>"
+			return "{newline}"
 		}
 		if f.Value == "\t" {
-			return "<tab>"
+			return "{tab}"
 		}
 		v := formatDefaultValue(f.Value)
 		if v != "" {
