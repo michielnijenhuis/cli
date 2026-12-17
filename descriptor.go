@@ -184,7 +184,10 @@ func (d *TextDescriptor) DescribeInputDefinition(definition *InputDefinition, op
 func (d *TextDescriptor) DescribeArgument(argument Arg, options *DescriptorOptions) {
 	var accent string
 	if argHasDefaultValue(argument) {
-		accent = fmt.Sprintf("<primary> [default: %s]</primary>", formatArgValue(argument))
+		formatted := formatArgValue(argument)
+		if formatted != "" {
+			accent = fmt.Sprintf("<primary> [default: %s]</primary>", formatted)
+		}
 	} else if argument.IsRequired() && len(argument.Opts()) > 0 {
 		accent = fmt.Sprintf("<primary> [options: %s]</primary>", strings.Join(argument.Opts(), ", "))
 	}
@@ -256,13 +259,6 @@ func (d *TextDescriptor) DescribeSubcommand(command *Command, options *Descripto
 		}
 	}
 
-	// indent := 2
-	// if options != nil && options.indent > 0 {
-	// 	indent += options.indent
-	// }
-
-	// indentSpaces := strings.Repeat(" ", indent)
-
 	d.writeText(fmt.Sprintf("%s<secondary>%s</secondary>%s%s", strings.Repeat(" ", indentSize), name, spacing, strings.Join(wrappedDescriptionLines, "")))
 }
 
@@ -290,12 +286,30 @@ func formatArgValue(arg Arg) string {
 func formatFlagValue(flag Flag) string {
 	switch f := flag.(type) {
 	case *StringFlag:
+		if f.Value == " " {
+			return "<space>"
+		}
+		if f.Value == "\n" {
+			return "<newline>"
+		}
+		if f.Value == "\t" {
+			return "<tab>"
+		}
 		return formatDefaultValue(f.Value)
 	case *ArrayFlag:
 		return formatDefaultValue(f.Value)
 	case *BoolFlag:
 		return formatDefaultValue(f.Value)
 	case *OptionalStringFlag:
+		if f.Value == " " {
+			return "<space>"
+		}
+		if f.Value == "\n" {
+			return "<newline>"
+		}
+		if f.Value == "\t" {
+			return "<tab>"
+		}
 		v := formatDefaultValue(f.Value)
 		if v != "" {
 			return v
@@ -315,7 +329,10 @@ func formatFlagValue(flag Flag) string {
 func (d *TextDescriptor) DescribeFlag(flag Flag, options *DescriptorOptions) {
 	var defaultValue string
 	if FlagHasDefaultValue(flag) {
-		defaultValue = fmt.Sprintf("<accent> [default: %s]</accent>", formatFlagValue(flag))
+		formatted := formatFlagValue(flag)
+		if formatted != "" {
+			defaultValue = fmt.Sprintf("<accent> [default: %s]</accent>", formatted)
+		}
 	}
 
 	name := flag.GetName()
